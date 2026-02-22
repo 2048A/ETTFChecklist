@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Escape The Femboy Furry — Dev Checklist</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ── HEADER ── -->
+  <header id="header">
+    <h1>🐾 Escape The Femboy Furry</h1>
+    <div class="subtitle">Game Design Checklist — Dev Build</div>
+    <div id="header-btns">
+      <!-- Owner mode indicator -->
+      <span id="owner-badge" class="btn-owner btn" style="display:none">
+        🔓 Owner Mode
+        <span id="unread-badge" class="unread-badge" style="display:none"></span>
+      </span>
+      <!-- Owner buttons -->
+      <button id="btn-setup-o" class="btn btn-accent" onclick="openSetup()" style="display:none">🛠️ Setup / Hosting</button>
+      <button id="btn-logout"  class="btn btn-ghost"  onclick="logout()"    style="display:none">Log out</button>
+      <!-- Viewer buttons -->
+      <button id="btn-login"   class="btn btn-accent" onclick="openLogin()">🔒 Owner Login</button>
+      <button id="btn-setup-v" class="btn btn-ghost"  onclick="openSetup()">🛠️ Hosting Guide</button>
+    </div>
+  </header>
+
+  <!-- ── ANNOUNCEMENTS ── -->
+  <div class="panel">
+    <div class="panel-header">
+      <span>📣</span>
+      <span class="panel-title" style="color:#ff6ec7">Announcements</span>
+      <span class="panel-count" id="announce-count"></span>
+    </div>
+    <div id="announce-list"></div>
+    <!-- Owner compose (shown via CSS .owner-mode) -->
+    <div id="announce-compose">
+      <textarea id="announce-text" class="ta" rows="2" placeholder="Write an announcement… (Ctrl+Enter to post)"></textarea>
+      <div class="form-row">
+        <label class="check-label">
+          <input type="checkbox" id="announce-pin" style="accent-color:#ff6ec7"/>
+          📌 Pin
+        </label>
+        <div style="flex:1"></div>
+        <button class="btn-grad" onclick="postAnnouncement()">Post</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PROGRESS ── -->
+  <div id="progress-wrap">
+    <div id="progress-track"><div id="progress-fill"></div></div>
+    <div id="progress-label">0/0 — 0%</div>
+  </div>
+
+  <!-- ── BANNERS ── -->
+  <div id="blanks-banner"   class="banner"></div>
+  <div id="complete-banner" class="banner">🎉 ALL TASKS COMPLETE — SHIP IT! 🐾✨</div>
+
+  <!-- ── FILTER BAR ── -->
+  <div id="filter-bar">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="todo">To-Do</button>
+    <button class="filter-btn" data-filter="done">Done ✓</button>
+    <button class="filter-btn" data-filter="tbd">Blanks ✏️</button>
+    <div id="sync-area">
+      <span id="sync-time"></span>
+      <button id="refresh-btn">↺</button>
+    </div>
+  </div>
+
+  <!-- ── VIEW-ONLY NOTICE ── -->
+  <div id="viewonly-banner">👁️ View-only — saves locally, refreshes every 30s</div>
+
+  <!-- ── SECTIONS (rendered by JS) ── -->
+  <div id="sections-container"></div>
+
+  <!-- ── ADD SECTION TRIGGER (shown in owner mode by CSS) ── -->
+  <button id="add-section-trigger">＋ Add New Section</button>
+
+  <!-- ── SUGGESTIONS ── -->
+  <div class="panel">
+    <div class="panel-header">
+      <span>💡</span>
+      <span class="panel-title" style="color:#7bf1a8">Suggestions</span>
+      <span id="suggest-unread" style="display:none;font-size:11px;padding:2px 8px;border-radius:99px;background:rgba(123,241,168,0.15);color:#7bf1a8;font-weight:700"></span>
+      <span class="panel-count" id="suggest-count"></span>
+    </div>
+    <!-- Owner inbox (shown via CSS) -->
+    <div id="suggest-inbox"></div>
+    <!-- Submit form (always visible) -->
+    <div id="suggest-form">
+      <div class="hint" id="suggest-hint">Have an idea or spotted something? Send it to the owner — only they can read these.</div>
+      <input  class="inp green" id="suggest-name" placeholder="Your name (optional)"/>
+      <textarea class="ta green" id="suggest-msg"  rows="3" placeholder="Your suggestion, idea, or bug report… (Ctrl+Enter to send)"></textarea>
+      <div id="suggest-actions">
+        <span class="privacy-note">🔒 Only the owner can read your suggestion</span>
+        <span id="suggest-sent">✓ Sent!</span>
+        <button class="btn-grad-green" onclick="submitSuggestion()">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer">ESCAPE THE FEMBOY FURRY · DEV CHECKLIST · ;3</div>
+
+</div><!-- #app -->
+
+
+<!-- ── OWNER LOGIN MODAL ── -->
+<div id="login-modal" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-icon">🔐</div>
+    <div class="modal-title" style="color:#c77dff">Owner Access</div>
+    <div class="modal-sub">Enter password to edit, fill blanks &amp; read suggestions</div>
+    <input type="password" id="login-pw" placeholder="Password"/>
+    <div id="login-error">Wrong password. Try again.</div>
+    <div class="modal-footer">
+      <button class="btn-grad" onclick="attemptLogin()">Unlock</button>
+      <button class="btn btn-ghost" onclick="closeLogin()">Cancel — just viewing</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ── SETUP MODAL ── -->
+<div id="setup-modal" class="modal-overlay">
+  <div class="modal wide">
+
+    <div style="display:flex;align-items:center;margin-bottom:18px">
+      <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:17px;color:#c77dff;flex:1">🛠️ Hosting Setup Guide</div>
+      <button class="btn-delete" onclick="closeSetup()" style="font-size:20px">✕</button>
+    </div>
+
+    <div class="setup-note">
+      This app stores everything in <span>localStorage</span> — it works offline and in any browser. Each person's data is local to their device. To make it <strong style="color:#f0e6ff">shared across your Discord server</strong>, follow the hosting options below and add a backend database (or use the Claude.ai artifact version for built-in shared storage).
+    </div>
+
+    <div class="tab-btns">
+      <button class="tab-btn active" data-tab="netlify">Netlify (easiest)</button>
+      <button class="tab-btn" data-tab="discord">Discord Tips</button>
+      <button class="tab-btn" data-tab="github">GitHub Pages</button>
+      <button class="tab-btn" data-tab="password">Change Password</button>
+    </div>
+
+    <!-- TAB: Netlify -->
+    <div class="tab-content active" id="tab-netlify">
+      <h3>① Deploy to Netlify — free, 5 minutes</h3>
+      <p>Netlify lets you drop a folder and instantly get a public URL. No account needed for drag &amp; drop.</p>
+      <div class="step-label">Steps:</div>
+      <ol>
+        <li>Put <code>index.html</code>, <code>style.css</code>, and <code>app.js</code> in one folder</li>
+        <li>Go to <strong style="color:#60c5ff">netlify.com/drop</strong></li>
+        <li>Drag the whole folder onto the page</li>
+        <li>Netlify gives you a URL like <code>your-app.netlify.app</code></li>
+        <li>Paste that link in your Discord server — done!</li>
+      </ol>
+      <div class="warn-box">⚠️ Data is stored in each visitor's localStorage — not shared between people. To share state, you'd need to add Firebase or Supabase as a backend. See the Claude.ai artifact version for built-in shared storage.</div>
+    </div>
+
+    <!-- TAB: Discord -->
+    <div class="tab-content" id="tab-discord">
+      <h3>② Share in Discord</h3>
+      <p>Once you have a hosted URL, here's how to make it visible in your server:</p>
+      <div class="step-label">Option A — Just paste the link:</div>
+      <p>Post your URL in a channel. Discord shows a preview card automatically.</p>
+      <div class="step-label">Option B — Pin a message:</div>
+      <p>Right-click the link message → Pin Message. It'll appear in the channel's pinned messages.</p>
+      <div class="step-label">Option C — Carl-bot embed:</div>
+      <pre class="code-block">!embed title:"🐾 Game Checklist" description:"[Open Checklist](YOUR_URL_HERE)" color:9592703</pre>
+      <div class="step-label">Option D — MEE6 welcome command:</div>
+      <pre class="code-block">!createcommand checklist [Opens the dev checklist: YOUR_URL_HERE]</pre>
+    </div>
+
+    <!-- TAB: GitHub Pages -->
+    <div class="tab-content" id="tab-github">
+      <h3>③ GitHub Pages — free &amp; permanent</h3>
+      <ol>
+        <li>Create a free GitHub account at <strong style="color:#60c5ff">github.com</strong></li>
+        <li>Click <strong style="color:#f0e6ff">+ New repository</strong></li>
+        <li>Upload <code>index.html</code>, <code>style.css</code>, <code>app.js</code> to the repo</li>
+        <li>Go to <strong style="color:#f0e6ff">Settings → Pages</strong></li>
+        <li>Set Source to <strong style="color:#f0e6ff">Deploy from branch → main</strong></li>
+        <li>Your live URL: <code>yourusername.github.io/repo-name</code></li>
+      </ol>
+      <div class="info-box">✅ GitHub Pages is completely free and gives you a permanent URL. Updates when you push new files.</div>
+    </div>
+
+    <!-- TAB: Password -->
+    <div class="tab-content" id="tab-password">
+      <h3>🔑 Change the Owner Password</h3>
+      <p>The password is at the top of <code>app.js</code>. Find this line:</p>
+      <pre class="code-block">const OWNER_PASSWORD = 'fuwwy2025';</pre>
+      <p>Change it to anything you want:</p>
+      <pre class="code-block">const OWNER_PASSWORD = 'your-new-password';</pre>
+      <div class="info-box">💡 Current password: <strong>fuwwy2025</strong> — change this before sharing with your server!</div>
+    </div>
+
+    <div style="margin-top:18px">
+      <button class="btn btn-ghost" style="width:100%;border-radius:6px;padding:9px" onclick="closeSetup()">Close Guide</button>
+    </div>
+  </div>
+</div>
+
+
+<script src="app.js"></script>
+</body>
+</html>
